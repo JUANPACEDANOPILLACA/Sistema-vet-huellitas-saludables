@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Mis Mascotas | Huellitas Saludables</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <!-- Asegúrate que el fragmento en tu menu.html se llame 'navbar' y no 'menu' -->
+    <div th:replace="~{layout/menu :: navbar}"></div>
+    
+    <div class="container mt-5">
+        <h2 class="mb-4"><i class="fa-solid fa-paw text-primary"></i> Mis Mascotas</h2>
+        
+        <!-- Mensaje si no tiene mascotas -->
+        <div th:if="${mascotas.isEmpty()}" class="alert alert-info">
+            No tienes mascotas registradas actualmente.
+        </div>
+
+        <div class="row mt-4" th:unless="${mascotas.isEmpty()}">
+            <div class="col-md-4" th:each="m : ${mascotas}">
+                <div class="card shadow-sm mb-4">
+                    <div class="card-body">
+                        <h5 class="card-title text-primary" th:text="${m.nombre}"><i class="fa-solid fa-dog"></i> Nombre</h5>
+                        <p class="card-text">
+                            <strong>Especie:</strong> <span th:text="${m.especie}"></span><br>
+                            <strong>Edad:</strong> <span th:text="${m.edad}"></span> años
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

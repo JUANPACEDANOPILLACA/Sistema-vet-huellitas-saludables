@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+  <meta charset="UTF-8">
+  <title>Registro de Cita - Huellitas</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    :root {
+        --primary-blue: #0d6efd;
+        --hover-blue: #0b5ed7;
+        --bg-light: #f4f7fe;
+        --text-dark: #1e293b;
+    }
+
+    body { background-color: var(--bg-light); font-family: 'Segoe UI', sans-serif; color: var(--text-dark); }
+    .card-custom { border: none; border-radius: 16px; background: white; box-shadow: 0 4px 25px rgba(0,0,0,0.04); overflow: hidden; }
+    
+    .card-header-azul { background-color: var(--primary-blue); color: white; padding: 20px; border: none; }
+    
+    .form-label { color: #475569; font-size: 14px; margin-bottom: 6px; }
+    .form-control-azul, .form-select-azul { border-radius: 8px; border: 1px solid #cbd5e1; padding: 10px 14px; font-size: 15px; transition: 0.2s; }
+    .form-control-azul:focus, .form-select-azul:focus { border-color: var(--primary-blue); box-shadow: 0 0 0 3px rgba(13, 110, 253, 0.15); }
+    
+    .btn-azul { background-color: var(--primary-blue); color: white; border-radius: 50px; font-weight: 600; padding: 10px 28px; border: none; transition: 0.2s; }
+    .btn-azul:hover { background-color: var(--hover-blue); color: white; box-shadow: 0 4px 12px rgba(13, 110, 253, 0.2); }
+    .btn-cancelar { border-radius: 50px; padding: 10px 24px; font-weight: 600; }
+  </style>
+</head>
+
+<body>
+
+  <div th:replace="~{layout/menu :: navbar}"></div>
+
+  <div class="container mt-5" style="max-width: 650px;">
+    <div class="card card-custom">
+      <div class="card-header card-header-azul">
+        <h4 class="mb-0 text-center fw-bold">
+          <i class="fa-regular fa-calendar-plus me-2"></i>
+          <span th:text="${cita.idCita == 0} ? 'Registrar Nueva Cita' : 'Editar Cita'">Registrar Nueva Cita</span>
+        </h4>
+      </div>
+      <div class="card-body p-4">
+        <form th:action="@{/citas/guardar}" th:object="${cita}" method="post">
+
+          <input type="hidden" th:field="*{idCita}">
+
+          <div class="mb-3">
+            <label class="form-label fw-bold">Cliente (Dueño)</label>
+            <select th:field="*{cliente}" class="form-select form-select-azul" id="clienteSelect" required>
+              <option value="">-- Seleccione un Cliente --</option>
+              <option th:each="c : ${clientes}" th:value="${c.id}" th:text="${c.nombreCompleto}"></option>
+            </select>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label fw-bold">Mascota</label>
+            <select th:field="*{mascota}" class="form-select form-select-azul" id="mascotaSelect" 
+                    th:data-selected="${cita.mascota != null ? cita.mascota.id : ''}" required>
+              <option value="">-- Seleccione una mascota --</option>
+            </select>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label fw-bold">Veterinario</label>
+            <select th:field="*{veterinario}" class="form-select form-select-azul" required>
+              <option value="">-- Seleccione un Veterinario --</option>
+              <option th:each="v : ${veterinarios}" th:value="${v.id}" th:text="${v.nombre}"></option>
+            </select>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label fw-bold">Servicio</label>
+            <select th:field="*{servicio}" class="form-select form-select-azul" required>
+              <option value="">-- Seleccione un Servicio --</option>
+              <option th:each="s : ${servicios}" th:value="${s.id}"
+                th:text="${s.nombre} + ' (S/. ' + ${s.precio} + ')'"></option>
+            </select>
+          </div>
+
+          <div class="row">
+            <div class="col-md-6 mb-3">
+              <label class="form-label fw-bold">Fecha</label>
+              <input type="date" th:field="*{fecha}" class="form-control form-control-azul" required>
+            </div>
+            <div class="col-md-6 mb-3">
+              <label class="form-label fw-bold">Hora Inicio</label>
+              <input type="time" th:field="*{horaInicio}" class="form-control form-control-azul" required>
+            </div>
+          </div>
+
+          <div class="mb-4">
+            <label class="form-label fw-bold">Estado</label>
+            <select th:field="*{estado}" class="form-select form-select-azul" required>
+              <option value="Pendiente">Pendiente</option>
+              <option value="Confirmada">Confirmada</option>
+              <option value="Cancelada">Cancelada</option>
+            </select>
+          </div>
+
+          <hr class="text-muted opacity-25 mb-4">
+
+          <div class="d-grid gap-2 d-md-block text-end">
+            <a th:href="@{/citas/lista}" class="btn btn-outline-secondary btn-cancelar me-md-2">Cancelar</a>
+            <button type="submit" class="btn btn-azul shadow-sm">Guardar Cita</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", function() {
+      const clienteSelect = document.getElementById('clienteSelect');
+      const mascotaSelect = document.getElementById('mascotaSelect');
+
+      function cargarMascotas(clienteId, idSeleccionado = '') {
+        mascotaSelect.innerHTML = '<option value="">-- Seleccione una mascota --</option>';
+
+        if (clienteId) {
+          fetch(`/mascotas/por-cliente/${clienteId}`)
+            .then(response => response.json())
+            .then(mascotas => {
+              mascotas.forEach(mascota => {
+                const option = document.createElement('option');
+                option.value = mascota.id;
+                option.textContent = mascota.nombre;
+                
+                // Si coincide con la mascota de la cita en edición, la pre-seleccionamos
+                if (idSeleccionado && mascota.id == idSeleccionado) {
+                  option.selected = true;
+                }
+                mascotaSelect.appendChild(option);
+              });
+            })
+            .catch(error => console.error('Error al cargar mascotas:', error));
+        }
+      }
+
+      clienteSelect.addEventListener('change', function () {
+        cargarMascotas(this.value);
+      });
+
+      const clienteInicialId = clienteSelect.value;
+      const mascotaInicialId = mascotaSelect.getAttribute('data-selected');
+      if (clienteInicialId) {
+        cargarMascotas(clienteInicialId, mascotaInicialId);
+      }
+    });
+  </script>
+
+</body>
+</html>

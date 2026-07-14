@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+  <meta charset="UTF-8">
+  <title>Reporte de Citas - Huellitas</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    :root {
+      --primary-blue: #0d6efd;
+      --hover-blue: #0b5ed7;
+      --bg-light: #f4f7fe;
+      --text-dark: #1e293b;
+    }
+
+    body {
+      background-color: var(--bg-light);
+      font-family: 'Segoe UI', sans-serif;
+      color: var(--text-dark);
+    }
+
+    .card-main {
+      border: none;
+      border-radius: 16px;
+      background: white;
+      padding: 30px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.03);
+    }
+
+    .chart-container {
+      position: relative;
+      height: 320px;
+      width: 100%;
+      padding: 10px;
+    }
+  </style>
+</head>
+
+<body>
+
+  <div th:replace="~{layout/menu :: navbar}"></div>
+
+  <div class="container mt-5">
+    <div class="mb-4">
+      <h1 class="fw-bold m-0" style="color: #0f172a;">Reporte Estadístico</h1>
+      <p class="text-muted m-0">Visualiza el balance y distribución de las citas por su estado actual</p>
+    </div>
+
+    <div class="card card-main">
+      <div class="row g-4">
+        <div class="col-md-6">
+          <div class="p-3 border rounded-3 bg-light-subtle">
+            <div class="chart-container">
+              <canvas id="barChart"></canvas>
+            </div>
+          </div>
+        </div>
+        
+        <div class="col-md-6">
+          <div class="p-3 border rounded-3 bg-light-subtle">
+            <div class="chart-container">
+              <canvas id="pieChart"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script th:inline="javascript">
+    /*[+
+    const pendientes = [[${pendientes}]];
+    const confirmadas = [[${confirmadas}]];
+    const canceladas = [[${canceladas}]];
+    +]*/
+
+    // Paleta de colores Huellitas Pro (Amarillo suave, Azul primario de la app, Rojo elegante)
+    const colors = ['#ffc107', '#0d6efd', '#ea4335'];
+    const labels = ['Pendientes', 'Confirmadas', 'Canceladas'];
+
+    // Configuración del Gráfico de Barras
+    new Chart(document.getElementById('barChart'), {
+      type: 'bar',
+      data: {
+        labels: labels,
+        datasets: [{
+          label: 'Cantidad de Citas',
+          data: [pendientes, confirmadas, canceladas],
+          backgroundColor: colors,
+          borderRadius: 8, // Bordes redondeados en las barras para un look más moderno
+          borderWidth: 0
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { display: false },
+          title: { 
+            display: true, 
+            text: 'Volumen Total de Citas por Estado',
+            font: { size: 15, weight: 'bold', family: 'Segoe UI' },
+            color: '#1e293b',
+            padding: { bottom: 20 }
+          }
+        },
+        scales: {
+          x: { grid: { display: false } },
+          y: { 
+            beginAtZero: true, 
+            ticks: { stepSize: 1, color: '#64748b' },
+            grid: { color: '#f1f5f9' }
+          }
+        }
+      }
+    });
+
+    // Configuración del Gráfico Circular (Pie)
+    new Chart(document.getElementById('pieChart'), {
+      type: 'pie',
+      data: {
+        labels: labels,
+        datasets: [{
+          data: [pendientes, confirmadas, canceladas],
+          backgroundColor: colors,
+          borderWidth: 2,
+          borderColor: '#ffffff'
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          title: { 
+            display: true, 
+            text: 'Distribución Porcentual',
+            font: { size: 15, weight: 'bold', family: 'Segoe UI' },
+            color: '#1e293b',
+            padding: { bottom: 20 }
+          },
+          legend: {
+            position: 'bottom',
+            labels: { boxWidth: 12, padding: 20, font: { family: 'Segoe UI' } }
+          }
+        }
+      }
+    });
+  </script>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+
+</html>

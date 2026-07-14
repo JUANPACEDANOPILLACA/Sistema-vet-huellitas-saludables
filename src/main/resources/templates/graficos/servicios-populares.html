@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+  <meta charset="UTF-8">
+  <title>Análisis de Servicios - Huellitas</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    :root {
+      --primary-blue: #0d6efd;
+      --hover-blue: #0b5ed7;
+      --bg-light: #f4f7fe;
+      --text-dark: #1e293b;
+    }
+
+    body {
+      background-color: var(--bg-light);
+      font-family: 'Segoe UI', sans-serif;
+      color: var(--text-dark);
+    }
+
+    .card-main {
+      border: none;
+      border-radius: 16px;
+      background: white;
+      padding: 25px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.03);
+    }
+
+    .chart-container {
+      position: relative;
+      height: 360px;
+      width: 100%;
+      padding: 10px;
+    }
+  </style>
+</head>
+
+<body>
+
+  <div th:replace="~{layout/menu :: navbar}"></div>
+
+  <div class="container mt-5">
+    <div class="mb-4">
+      <h1 class="fw-bold m-0" style="color: #0f172a;">Análisis de Servicios y Precios</h1>
+      <p class="text-muted m-0">Monitorea la escala de tarifas y la demanda del catálogo de atenciones</p>
+    </div>
+
+    <div class="card card-main">
+      <div class="row g-4">
+        <div class="col-md-7">
+          <div class="p-3 border rounded-3 bg-light-subtle">
+            <div class="chart-container">
+              <canvas id="lineChart"></canvas>
+            </div>
+          </div>
+        </div>
+        
+        <div class="col-md-5">
+          <div class="p-3 border rounded-3 bg-light-subtle">
+            <div class="chart-container">
+              <canvas id="doughnutChart"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script th:inline="javascript">
+    const servicios = /*[[${servicios}]]*/ [];
+    const nombresBase = servicios ? servicios.map(s => s.nombre) : [];
+    const precios = servicios ? servicios.map(s => s.precio) : [];
+
+    const nombresPopulares = /*[[${nombresPopulares}]]*/ [];
+    const cantidadesPopulares = /*[[${cantidadesPopulares}]]*/ [];
+
+    // Configuración del Gráfico de Línea (Precios unificados al color corporativo)
+    new Chart(document.getElementById('lineChart'), {
+      type: 'line',
+      data: {
+        labels: nombresBase,
+        datasets: [{
+          label: 'Precio (S/)',
+          data: precios,
+          borderColor: '#0d6efd', // Azul principal de la app
+          backgroundColor: 'rgba(13, 110, 253, 0.1)', // Sombreado translúcido debajo de la línea
+          tension: 0.3,
+          fill: true,
+          pointRadius: 5,
+          pointBackgroundColor: '#0d6efd',
+          pointHoverRadius: 7
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          title: { 
+            display: true, 
+            text: 'Comparativa de Precios por Servicio (S/)',
+            font: { size: 15, weight: 'bold', family: 'Segoe UI' },
+            color: '#1e293b',
+            padding: { bottom: 15 }
+          },
+          legend: { display: false }
+        },
+        scales: {
+          x: { grid: { color: '#f1f5f9' }, ticks: { color: '#64748b' } },
+          y: { 
+            beginAtZero: true, 
+            grid: { color: '#f1f5f9' },
+            ticks: { color: '#64748b', callback: function(value) { return 'S/ ' + value; } }
+          }
+        }
+      }
+    });
+
+    // Configuración del Gráfico de Dona (Servicios populares)
+    new Chart(document.getElementById('doughnutChart'), {
+      type: 'doughnut',
+      data: {
+        labels: nombresPopulares,
+        datasets: [{
+          data: cantidadesPopulares,
+          backgroundColor: ['#0d6efd', '#ffc107', '#14b8a6', '#ea4335', '#a855f7', '#f97316', '#64748b'],
+          borderWidth: 2,
+          borderColor: '#ffffff'
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          title: { 
+            display: true, 
+            text: 'Servicios Más Solicitados (Frecuencia en Citas)',
+            font: { size: 15, weight: 'bold', family: 'Segoe UI' },
+            color: '#1e293b',
+            padding: { bottom: 15 }
+          },
+          legend: {
+            position: 'bottom',
+            labels: { boxWidth: 12, padding: 15, font: { family: 'Segoe UI', size: 12 } }
+          }
+        }
+      }
+    });
+  </script>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+
+</html>
